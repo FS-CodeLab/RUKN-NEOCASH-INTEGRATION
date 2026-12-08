@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUKN × NeoCash</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081426;color:#f7f3e9;font-family:Tahoma,Arial,sans-serif;padding:24px}
+main{max-width:850px;margin:auto}.card{background:#10233d;border:1px solid #b99b58;border-radius:18px;padding:22px;margin:16px 0}
+h1{color:#e2c77e}label{display:block;margin:12px 0 6px}input,select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #60718b;background:#f8f7f2;color:#17243a;font-size:16px}
+button{background:#c9aa62;color:#101b2b;font-weight:bold;cursor:pointer;margin-top:12px}pre{white-space:pre-wrap;direction:ltr;text-align:left;background:#07101d;padding:14px;border-radius:10px;overflow:auto}
+.note{color:#f1d89b;line-height:1.8}
+</style></head>
+<body><main>
+<h1>محفظة الركن | بوابة NeoCash</h1>
+<p class="note">لوحة اختبار للبوابة البرمجية. لا تنفذ أي حركة مالية حقيقية قبل توفير عقد NeoCash الرسمي وبيانات Sandbox.</p>
+<section class="card">
+<label>عنوان الخادم</label><input id="api" value="http://localhost:3000">
+<button onclick="statusCheck()">فحص حالة الربط</button><pre id="status">لم يتم الفحص بعد</pre>
+</section>
+<section class="card">
+<label>رقم المستفيد</label><input id="beneficiary" placeholder="رقم المحفظة أو الهاتف">
+<label>المبلغ</label><input id="amount" type="number" min="0.01" step="0.01">
+<label>العملة</label><select id="currency"><option value="ILS">ILS</option><option value="USD">USD</option><option value="JOD">JOD</option></select>
+<label><input id="confirm" type="checkbox" style="width:auto"> أؤكد أن هذا طلب اختبار</label>
+<button onclick="sendTest()">إرسال طلب اختبار</button><pre id="result">لا توجد عملية</pre>
+</section></main>
+<script>
+const api=()=>document.getElementById('api').value.replace(/\/$/,'');
+async function statusCheck(){try{let r=await fetch(api()+'/api/neocash/status');document.getElementById('status').textContent=JSON.stringify(await r.json(),null,2)}catch(e){document.getElementById('status').textContent=e.message}}
+async function sendTest(){try{let r=await fetch(api()+'/api/neocash/transfers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({beneficiary:document.getElementById('beneficiary').value,amount:Number(document.getElementById('amount').value),currency:document.getElementById('currency').value,confirmation:document.getElementById('confirm').checked})});document.getElementById('result').textContent=JSON.stringify(await r.json(),null,2)}catch(e){document.getElementById('result').textContent=e.message}}
+statusCheck();
+</script></body></html>
